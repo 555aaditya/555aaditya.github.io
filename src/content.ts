@@ -53,8 +53,8 @@ export const projects = [
       "Compiles a small svetra.yaml into locked-down Postgres, row-level security and types for Supabase, and generates tests that prove the access rules hold. Released on crates.io and npm.",
     stack: ["Rust", "Postgres", "Supabase", "MCP"],
     links: [
-      { label: "site", href: "https://555aaditya.github.io/Svetra/" },
-      { label: "code", href: "https://github.com/555aaditya/Svetra" },
+      { label: "site", href: "https://svetra-lab.github.io/Svetra/" },
+      { label: "code", href: "https://github.com/svetra-lab/Svetra" },
     ],
   },
   {
@@ -126,13 +126,13 @@ export const writing = [
   {
     title: "Svetra: Architecture-First AI-Native System Generation",
     status: "Whitepaper, March 2026",
-    href: "https://github.com/555aaditya/Svetra/blob/main/Svetra.pdf",
+    href: "https://github.com/svetra-lab/Svetra/blob/main/Svetra.pdf",
   },
   {
     title:
       "Checking Row-Level Security Against Its Specification: Spec-Derived Access Tests and a Mutation Study",
     status: "Paper on Supabase and Postgres RLS, November 2026",
-    href: "https://github.com/555aaditya/Svetra/blob/main/docs/papers/19112026_paper.pdf",
+    href: "https://github.com/svetra-lab/Svetra/blob/main/docs/papers/19112026_paper.pdf",
   },
 ];
 

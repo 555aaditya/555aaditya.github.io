@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import Background from "./Background";
 import {
   achievements,
@@ -34,6 +34,13 @@ function Section({
       <div className="min-w-0">{children}</div>
     </section>
   );
+}
+
+// Aim the glass card's highlight at the cursor.
+function glowAt(e: PointerEvent<HTMLElement>) {
+  const b = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - b.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - b.top}px`);
 }
 
 function Row({ left, right }: { left: ReactNode; right: ReactNode }) {
@@ -116,26 +123,43 @@ export default function App() {
           </Section>
 
           <Section id="projects" title="Projects">
-            <div className="space-y-8">
-              {projects.map((p) => (
-                <article key={p.name}>
-                  <Row
-                    left={<h3 className="font-medium">{p.name}</h3>}
-                    right={p.year}
-                  />
-                  <p className="mt-1.5 leading-7 text-dim">{p.blurb}</p>
-                  <div className="mt-2 flex items-baseline justify-between gap-4 font-mono text-xs text-muted">
-                    <span className="min-w-0">{p.stack.join(" · ")}</span>
-                    <span className="flex shrink-0 gap-4">
-                      {p.links.map((l) => (
-                        <a key={l.href} className={link} href={l.href}>
-                          {l.label}
-                        </a>
-                      ))}
-                    </span>
-                  </div>
-                </article>
-              ))}
+            <div className="-mx-4 space-y-2">
+              {projects.map((p) => {
+                const repo = p.links.find((l) => l.label === "code")!.href;
+                return (
+                  <article
+                    key={p.name}
+                    className="glass relative p-4"
+                    onPointerMove={glowAt}
+                  >
+                    <Row
+                      left={
+                        <h3 className="font-medium">
+                          <a
+                            href={repo}
+                            className="after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:outline-offset-0"
+                            aria-label={`${p.name} on GitHub`}
+                          >
+                            {p.name}
+                          </a>
+                        </h3>
+                      }
+                      right={p.year}
+                    />
+                    <p className="mt-1.5 leading-7 text-dim">{p.blurb}</p>
+                    <div className="mt-2 flex items-baseline justify-between gap-4 font-mono text-xs text-muted">
+                      <span className="min-w-0">{p.stack.join(" · ")}</span>
+                      <span className="relative flex shrink-0 gap-4">
+                        {p.links.map((l) => (
+                          <a key={l.href} className={link} href={l.href}>
+                            {l.label}
+                          </a>
+                        ))}
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </Section>
 

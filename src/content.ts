@@ -124,9 +124,15 @@ export const openSource = {
 
 export const writing = [
   {
+    title: "Svetra: Architecture-First AI-Native System Generation",
+    status: "Whitepaper, March 2026",
+    href: "https://github.com/555aaditya/Svetra/blob/main/Svetra.pdf",
+  },
+  {
     title:
       "Checking Row-Level Security Against Its Specification: Spec-Derived Access Tests and a Mutation Study",
-    status: "In preparation",
+    status: "Paper on Supabase and Postgres RLS, November 2026",
+    href: "https://github.com/555aaditya/Svetra/blob/main/docs/papers/19112026_paper.pdf",
   },
 ];
 

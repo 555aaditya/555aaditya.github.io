@@ -194,7 +194,9 @@ export default function App() {
             <ul className="space-y-4">
               {writing.map((w) => (
                 <li key={w.title}>
-                  <p className="leading-7 text-dim">{w.title}</p>
+                  <a className={`${link} leading-7 text-dim`} href={w.href}>
+                    {w.title}
+                  </a>
                   <p className="mt-0.5 font-mono text-xs text-muted">
                     {w.status}
                   </p>

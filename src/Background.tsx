@@ -6,7 +6,7 @@ precision highp float;
 uniform vec2 r;
 uniform float t;
 uniform float k;
-uniform vec3 rp[8];
+uniform vec3 rp[32];
 
 float h(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -24,19 +24,20 @@ float fbm(vec2 p) {
 }
 
 void main() {
-  // Each pointer ripple is an expanding ring that pushes the grain outward and lights it.
+  // The cursor lays down a dense trail of wave sources. Together they make one continuous
+  // wake that bends the grain, rather than separate rings.
   vec2 fc = gl_FragCoord.xy;
   vec2 push = vec2(0.0);
   float glow = 0.0;
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 32; i++) {
     vec2 d = fc - rp[i].xy;
     float len = length(d) + 0.001;
     float age = t - rp[i].z;
-    float off = len - age * 260.0 * k;
-    float env = exp(-age * 1.1) * exp(-off * off / (2.0 * 55.0 * 55.0 * k * k));
-    float wave = sin(off / (11.0 * k)) * env;
-    push += d / len * wave * 22.0 * k;
-    glow += env * (0.5 + 0.5 * wave);
+    float reach = 1.0 - smoothstep(age * 320.0 * k - 30.0 * k, age * 320.0 * k + 30.0 * k, len);
+    float amp = exp(-age * 1.5) * exp(-len / (280.0 * k)) * reach;
+    float wave = sin(len / (14.0 * k) - age * 10.0);
+    push += d / len * wave * amp * 2.6 * k;
+    glow += amp * (0.5 + 0.5 * wave) * 0.06;
   }
   fc -= push;
   vec2 uv = fc / r.y;
@@ -88,8 +89,8 @@ export default function Background() {
     const uRp = gl.getUniformLocation(prog, "rp");
 
     // Ring buffer of ripples (x, y in canvas pixels, start time in seconds).
-    const ripples = new Float32Array(8 * 3);
-    for (let i = 0; i < 8; i++) ripples[i * 3 + 2] = -1e4;
+    const ripples = new Float32Array(32 * 3);
+    for (let i = 0; i < 32; i++) ripples[i * 3 + 2] = -1e4;
     let next = 0;
     let last = { x: -1e4, y: -1e4, ms: 0 };
 
@@ -110,15 +111,21 @@ export default function Background() {
     resize();
     addEventListener("resize", resize);
 
-    const spawn = (e: PointerEvent, force: boolean) => {
+    // Lay wave sources along the cursor's path, a few px apart, so the wake has no gaps.
+    const spawn = (e: PointerEvent, click: boolean) => {
       const now = performance.now();
-      // Drop a ripple after the cursor has travelled a little, so a sweep leaves a trail.
-      if (!force && (Math.hypot(e.clientX - last.x, e.clientY - last.y) < 70 || now - last.ms < 80))
-        return;
-      last = { x: e.clientX, y: e.clientY, ms: now };
       const dpr = canvas.width / innerWidth;
-      ripples.set([e.clientX * dpr, canvas.height - e.clientY * dpr, now / 1000], next * 3);
-      next = (next + 1) % 8;
+      const from = last.x < -1e3 || click ? { x: e.clientX, y: e.clientY } : last;
+      const dist = Math.hypot(e.clientX - from.x, e.clientY - from.y);
+      const steps = Math.min(8, Math.max(1, Math.round(dist / 12)));
+      for (let i = 1; i <= steps; i++) {
+        const f = i / steps;
+        const x = from.x + (e.clientX - from.x) * f;
+        const y = from.y + (e.clientY - from.y) * f;
+        ripples.set([x * dpr, canvas.height - y * dpr, now / 1000], next * 3);
+        next = (next + 1) % 32;
+      }
+      last = { x: e.clientX, y: e.clientY, ms: now };
     };
     const onMove = (e: PointerEvent) => spawn(e, false);
     const onDown = (e: PointerEvent) => spawn(e, true);

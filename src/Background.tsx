@@ -5,6 +5,8 @@ const frag = `
 precision highp float;
 uniform vec2 r;
 uniform float t;
+uniform float k;
+uniform vec3 rp[8];
 
 float h(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -22,7 +24,22 @@ float fbm(vec2 p) {
 }
 
 void main() {
-  vec2 uv = gl_FragCoord.xy / r.y;
+  // Each pointer ripple is an expanding ring that pushes the grain outward and lights it.
+  vec2 fc = gl_FragCoord.xy;
+  vec2 push = vec2(0.0);
+  float glow = 0.0;
+  for (int i = 0; i < 8; i++) {
+    vec2 d = fc - rp[i].xy;
+    float len = length(d) + 0.001;
+    float age = t - rp[i].z;
+    float off = len - age * 260.0 * k;
+    float env = exp(-age * 1.1) * exp(-off * off / (2.0 * 55.0 * 55.0 * k * k));
+    float wave = sin(off / (11.0 * k)) * env;
+    push += d / len * wave * 22.0 * k;
+    glow += env * (0.5 + 0.5 * wave);
+  }
+  fc -= push;
+  vec2 uv = fc / r.y;
   float s = t * 0.04;
   // Domain-warped noise gives large ribbons that bend and drift.
   vec2 w = vec2(fbm(uv * 0.5 + s), fbm(uv * 0.5 + vec2(5.2, 1.3) - s));
@@ -30,8 +47,8 @@ void main() {
   // Soft rise into each ribbon, crisp edge on the far side.
   float shape = smoothstep(0.46, 0.66, f) * (1.0 - smoothstep(0.66, 0.69, f));
   // The speck pattern is fixed and carried along by the same warp, so grains flow, not flicker.
-  vec2 cell = floor(gl_FragCoord.xy + (w - 0.5) * 160.0 + vec2(t * 2.0, t));
-  float speck = step(h(cell), shape * 0.4) * (0.2 + 0.35 * h(cell + 71.3));
+  vec2 cell = floor(fc + (w - 0.5) * 160.0 + vec2(t * 2.0, t));
+  float speck = step(h(cell), min(shape * 0.4 + glow * 0.22, 0.95)) * (0.2 + 0.35 * h(cell + 71.3));
   gl_FragColor = vec4(vec3(0.055, 0.055, 0.063) + speck * vec3(0.94, 0.94, 0.97), 1.0);
 }`;
 
@@ -67,9 +84,18 @@ export default function Background() {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const uR = gl.getUniformLocation(prog, "r");
     const uT = gl.getUniformLocation(prog, "t");
+    const uK = gl.getUniformLocation(prog, "k");
+    const uRp = gl.getUniformLocation(prog, "rp");
+
+    // Ring buffer of ripples (x, y in canvas pixels, start time in seconds).
+    const ripples = new Float32Array(8 * 3);
+    for (let i = 0; i < 8; i++) ripples[i * 3 + 2] = -1e4;
+    let next = 0;
+    let last = { x: -1e4, y: -1e4, ms: 0 };
 
     const draw = (ms: number) => {
       gl.uniform1f(uT, ms / 1000);
+      gl.uniform3fv(uRp, ripples);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const resize = () => {
@@ -78,13 +104,29 @@ export default function Background() {
       canvas.height = innerHeight * dpr;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uR, canvas.width, canvas.height);
+      gl.uniform1f(uK, dpr);
       draw(performance.now());
     };
     resize();
     addEventListener("resize", resize);
 
+    const spawn = (e: PointerEvent, force: boolean) => {
+      const now = performance.now();
+      // Drop a ripple after the cursor has travelled a little, so a sweep leaves a trail.
+      if (!force && (Math.hypot(e.clientX - last.x, e.clientY - last.y) < 70 || now - last.ms < 80))
+        return;
+      last = { x: e.clientX, y: e.clientY, ms: now };
+      const dpr = canvas.width / innerWidth;
+      ripples.set([e.clientX * dpr, canvas.height - e.clientY * dpr, now / 1000], next * 3);
+      next = (next + 1) % 8;
+    };
+    const onMove = (e: PointerEvent) => spawn(e, false);
+    const onDown = (e: PointerEvent) => spawn(e, true);
+
     let raf = 0;
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      addEventListener("pointermove", onMove);
+      addEventListener("pointerdown", onDown);
       const loop = (ms: number) => {
         draw(ms);
         raf = requestAnimationFrame(loop);
@@ -94,6 +136,8 @@ export default function Background() {
     return () => {
       cancelAnimationFrame(raf);
       removeEventListener("resize", resize);
+      removeEventListener("pointermove", onMove);
+      removeEventListener("pointerdown", onDown);
     };
   }, []);
 

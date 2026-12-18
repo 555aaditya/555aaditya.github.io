@@ -129,7 +129,7 @@ export const projects = [
   },
 ];
 
-// Merged PR counts, 2026-11-16. Includes four PRs that landed through a maintainer's PR.
+// Merged PR counts, 2026-12-18. Includes four PRs that landed through a maintainer's PR.
 export const openSource = {
   summary: "105 merged pull requests across 10 projects, in Rust, C++, Python, TypeScript and Go.",
   repos: [

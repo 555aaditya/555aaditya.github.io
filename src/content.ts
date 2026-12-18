@@ -138,7 +138,7 @@ export const openSource = {
     { repo: "warmbly/warmbly", what: "Email outreach platform", merged: 15 },
     { repo: "ruvnet/ruflo", what: "Agent harness and MCP server", merged: 13 },
     { repo: "morluto/rea", what: "Reverse-engineering agents", merged: 8 },
-    { repo: "pocoproject/poco", what: "POCO C++ Libraries", merged: 6 },
+    { repo: "pocoproject/poco", what: "POCO C++ Libraries", merged: 10 },
     { repo: "sqlfluff/sqlfluff", what: "SQL linter and formatter", merged: 6 },
     { repo: "openclaw/openclaw", what: "Self-hosted AI assistant", merged: 5 },
     { repo: "useopendesk/opendesk", what: "Support inbox and live chat", merged: 4 },

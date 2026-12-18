@@ -131,7 +131,7 @@ export const projects = [
 
 // Merged PR counts, 2026-11-16. Includes four PRs that landed through a maintainer's PR.
 export const openSource = {
-  summary: "90 merged pull requests across 10 projects, in Rust, C++, Python, TypeScript and Go.",
+  summary: "105 merged pull requests across 10 projects, in Rust, C++, Python, TypeScript and Go.",
   repos: [
     { repo: "LadybugDB/ladybug", what: "Embedded graph database", merged: 24 },
     { repo: "feldera/feldera", what: "Incremental SQL engine", merged: 15 },

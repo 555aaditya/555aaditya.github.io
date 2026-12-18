@@ -58,6 +58,14 @@ export const projects = [
     ],
   },
   {
+    name: "Svetrix Core",
+    year: "2026",
+    blurb:
+      "Quant research runtime for Indian markets: market data, simulation, backtesting and paper trading. Paper only, with no order path.",
+    stack: ["Python"],
+    links: [{ label: "code", href: "https://github.com/svetra-lab/svetrix-core" }],
+  },
+  {
     name: "Language Model Engine",
     year: "2026",
     blurb:

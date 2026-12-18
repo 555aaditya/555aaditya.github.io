@@ -66,6 +66,14 @@ export const projects = [
     links: [{ label: "code", href: "https://github.com/svetra-lab/svetrix-core" }],
   },
   {
+    name: "Svetrix Options Engine",
+    year: "2026",
+    blurb:
+      "Options maths as pure functions with no I/O: pricing, Greeks, implied volatility and surfaces.",
+    stack: ["Python"],
+    links: [{ label: "code", href: "https://github.com/svetra-lab/svetrix-options-engine" }],
+  },
+  {
     name: "Language Model Engine",
     year: "2026",
     blurb:

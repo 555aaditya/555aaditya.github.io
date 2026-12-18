@@ -161,7 +161,7 @@ export const writing = [
 ];
 
 export const achievements = [
-  "LeetCode Knight. Contest rating 2,104 (peak 2,206), top 1.55%.",
+  "LeetCode Guardian. Contest rating 2,144 (peak 2,206), top 1.27%.",
   "Rank 49 in Biweekly Contest 191, all 4 problems solved.",
   "410 problems solved, 84 of them hard. Longest daily streak 101 days.",
 ];

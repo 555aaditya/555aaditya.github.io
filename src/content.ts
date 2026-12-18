@@ -133,7 +133,7 @@ export const projects = [
 export const openSource = {
   summary: "90 merged pull requests across 10 projects, in Rust, C++, Python, TypeScript and Go.",
   repos: [
-    { repo: "LadybugDB/ladybug", what: "Embedded graph database", merged: 16 },
+    { repo: "LadybugDB/ladybug", what: "Embedded graph database", merged: 24 },
     { repo: "feldera/feldera", what: "Incremental SQL engine", merged: 15 },
     { repo: "warmbly/warmbly", what: "Email outreach platform", merged: 15 },
     { repo: "ruvnet/ruflo", what: "Agent harness and MCP server", merged: 13 },

@@ -74,6 +74,14 @@ export const projects = [
     links: [{ label: "code", href: "https://github.com/svetra-lab/svetrix-options-engine" }],
   },
   {
+    name: "Svetrix Strategy Lab",
+    year: "2026",
+    blurb:
+      "Pre-registered hypotheses and experiments, with a run registry that counts every trial and keeps the failures.",
+    stack: ["Python"],
+    links: [{ label: "code", href: "https://github.com/svetra-lab/svetrix-strategy-lab" }],
+  },
+  {
     name: "Language Model Engine",
     year: "2026",
     blurb:

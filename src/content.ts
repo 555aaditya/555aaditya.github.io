@@ -142,7 +142,7 @@ export const openSource = {
     { repo: "sqlfluff/sqlfluff", what: "SQL linter and formatter", merged: 7 },
     { repo: "openclaw/openclaw", what: "Self-hosted AI assistant", merged: 6 },
     { repo: "useopendesk/opendesk", what: "Support inbox and live chat", merged: 4 },
-    { repo: "narwhals-dev/narwhals", what: "Dataframe compatibility layer", merged: 2 },
+    { repo: "narwhals-dev/narwhals", what: "Dataframe compatibility layer", merged: 3 },
   ],
 };
 
